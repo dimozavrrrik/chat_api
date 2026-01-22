@@ -1,4 +1,4 @@
-package main
+package config
 
 import (
 	"fmt"
@@ -30,8 +30,8 @@ func Load() (*Config, error) {
 }
 
 // Возвращаем строку подключения
-func (c *Config) DNS() string {
-	return fmt.Sprintf("host= %s, port= %s, user = %s, password = %s, dbname = %s, sslmode = %s", c.DBHost, c.DBPort, c.DBUser, c.DBPassword, c.DBName, c.DBSSLMode)
+func (c *Config) DSN() string {
+	return fmt.Sprintf("host=%s port=%s user=%s password=%s dbname=%s sslmode=%s", c.DBHost, c.DBPort, c.DBUser, c.DBPassword, c.DBName, c.DBSSLMode)
 }
 
 // Получаем порт числом
