@@ -6,6 +6,8 @@ import (
 	"gorm.io/gorm"
 )
 
+// ChatRepository - интерфейс репозитория для работы с чатами
+// Определяет контракт, который должна реализовать структура репозитория
 type ChatRepository interface {
 	Create(chat *models.Chat) error
 	GetByID(id uint) (*models.Chat, error)
@@ -13,17 +15,22 @@ type ChatRepository interface {
 	Delete(id uint) error
 }
 
+// chatRepository - реализация интерфейса ChatRepository
 type chatRepository struct {
 	db *gorm.DB
 }
 
-func NewChatRepository(db *gorm.DB) chatRepository {
-	return chatRepository{db: db}
+// NewChatRepository - конструктор репозитория
+func NewChatRepository(db *gorm.DB) ChatRepository {
+	return &chatRepository{db: db}
 }
+
+// Create - реализация метода создания чата
 func (r *chatRepository) Create(chat *models.Chat) error {
 	return r.db.Create(chat).Error
 }
 
+// GetByID - реализация метода получения чата по ID
 func (r *chatRepository) GetByID(id uint) (*models.Chat, error) {
 	var chat models.Chat
 	if err := r.db.First(&chat, id).Error; err != nil {
@@ -32,16 +39,30 @@ func (r *chatRepository) GetByID(id uint) (*models.Chat, error) {
 	return &chat, nil
 }
 
+// GetByIDWithMessages - получение чата с последними сообщениями
 func (r *chatRepository) GetByIDWithMessages(id uint, limit int) (*models.Chat, error) {
 	var chat models.Chat
-	if err := r.db.Preload("Messages", func(db *gorm.DB) *gorm.DB {
-		return db.Order("created_at DESC").Limit(limit)
-	}).First(&chat, id).Error; err != nil {
+	if err := r.db.First(&chat, id).Error; err != nil {
 		return nil, err
 	}
+
+	var messages []models.Message
+	if err := r.db.Where("chat_id = ?", id).
+		Order("created_at DESC").
+		Limit(limit).
+		Find(&messages).Error; err != nil {
+		return nil, err
+	}
+
+	for i, j := 0, len(messages)-1; i < j; i, j = i+1, j-1 {
+		messages[i], messages[j] = messages[j], messages[i]
+	}
+
+	chat.Messages = messages
 	return &chat, nil
 }
 
+// Delete - реализация метода удаления чата
 func (r *chatRepository) Delete(id uint) error {
 	var chat models.Chat
 	if err := r.db.First(&chat, id).Error; err != nil {

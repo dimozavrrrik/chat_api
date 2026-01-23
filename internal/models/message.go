@@ -6,6 +6,7 @@ import (
 	"gorm.io/gorm"
 )
 
+// Структура сообщения
 type Message struct {
 	ID        uint           `json:"id" gorm:"primaryKey"`
 	ChatID    uint           `json:"chat_id" gorm:"not null;index"`

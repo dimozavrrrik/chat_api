@@ -23,7 +23,7 @@ func Connect(cfg *config.Config) error {
 	})
 
 	if err != nil {
-		return fmt.Errorf("Ошибка подключения к базе: %w", err)
+		return fmt.Errorf("Ошибка подключения к базе данных: %w", err)
 	}
 
 	log.Println("Установленно подключение к базе данных")

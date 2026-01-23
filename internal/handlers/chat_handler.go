@@ -29,13 +29,13 @@ func NewChatHandler(chatRepo repository.ChatRepository) *ChatHandler {
 
 // Запрос на создание чата
 type CreateChatRequest struct {
-	Title string `json:"tittle"`
+	Title string `json:"title"`
 }
 
 // Ответ с созданным чатом
 type CreateChatResponse struct {
 	ID        uint   `json:"id"`
-	Title     string `json:"tittle"`
+	Title     string `json:"title"`
 	CreatedAt string `json:"created_at"`
 }
 
@@ -96,9 +96,14 @@ func (h *ChatHandler) GetChat(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	messages := chat.Messages
-	for i, j := 0, len(messages)-1; i < j; i, j = i+1, j-1 {
-		messages[i], messages[j] = messages[j], messages[i]
+	messages := make([]map[string]interface{}, len(chat.Messages))
+	for i, msg := range chat.Messages {
+		messages[i] = map[string]interface{}{
+			"id":         msg.ID,
+			"chat_id":    msg.ChatID,
+			"text":       msg.Text,
+			"created_at": msg.CreatedAt.Format("2006-01-02T15:04:05Z07:00"),
+		}
 	}
 	response := map[string]interface{}{
 		"id":         chat.ID,
@@ -113,13 +118,13 @@ func (h *ChatHandler) DeleteChat(w http.ResponseWriter, r *http.Request) {
 	chatIDStr := chi.URLParam(r, "id")
 	chatID, err := strconv.ParseUint(chatIDStr, 10, 32)
 	if err != nil {
-		responseErrorJSON(w, http.StatusBadRequest, "Invalid chat ID")
+		responseErrorJSON(w, http.StatusBadRequest, "Неверный ID чата")
 		return
 	}
 
 	if err := h.chatRepo.Delete(uint(chatID)); err != nil {
 		if err == gorm.ErrRecordNotFound {
-			responseErrorJSON(w, http.StatusNotFound, "Chat not found")
+			responseErrorJSON(w, http.StatusNotFound, "Чат не найден")
 			return
 		}
 		log.Printf("Ошибка удаления чата: %v", err)
@@ -132,9 +137,9 @@ func (h *ChatHandler) DeleteChat(w http.ResponseWriter, r *http.Request) {
 
 func validateTitle(title string) error {
 	if title == "" {
-		return fmt.Errorf("Титл не может быть пустым")
+		return fmt.Errorf("Title не может быть пустым")
 	}
-	if len(title) < 1 || len(title) > 200 {
+	if len(title) > 200 {
 		return fmt.Errorf("Неверный размер Title")
 	}
 	return nil

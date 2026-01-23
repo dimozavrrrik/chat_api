@@ -14,11 +14,13 @@ import (
 	"gorm.io/gorm"
 )
 
+// MessageHandler - обработчик HTTP запросов
 type MessageHandler struct {
 	messageRepo repository.MessageRepository
 	chatRepo    repository.ChatRepository
 }
 
+// NewMessageHandler - контсруктор для создания экземпляра MessageHandler
 func NewMessageHandler(messageRepo repository.MessageRepository, chatRepo repository.ChatRepository) *MessageHandler {
 	return &MessageHandler{
 		messageRepo: messageRepo,
@@ -26,10 +28,12 @@ func NewMessageHandler(messageRepo repository.MessageRepository, chatRepo reposi
 	}
 }
 
+// CreateMessageRequest - структура для парсинга JSON тела запроса при создании сообщения
 type CreateMessageRequest struct {
 	Text string `json:"text"`
 }
 
+// CreateMEssage ручка для создания нового сообщения
 func (h *MessageHandler) CreateMessage(w http.ResponseWriter, r *http.Request) {
 	chatIDStr := chi.URLParam(r, "id")
 	chatID, err := strconv.ParseUint(chatIDStr, 10, 32)
@@ -73,14 +77,22 @@ func (h *MessageHandler) CreateMessage(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	responseJSON(w, http.StatusCreated, message)
+	response := map[string]interface{}{
+		"id":         message.ID,
+		"chat_id":    message.ChatID,
+		"text":       message.Text,
+		"created_at": message.CreatedAt.Format("2006-01-02T15:04:05Z07:00"),
+	}
+	responseJSON(w, http.StatusCreated, response)
+
 }
 
+// validateText вспомогательная функция для проверки текста сообщения
 func validateText(text string) error {
 	if text == "" {
 		return fmt.Errorf("Сообщение не может быть пустым")
 	}
-	if len(text) < 1 || len(text) > 5000 {
+	if len(text) > 5000 {
 		return fmt.Errorf("Неверная длинна текста")
 	}
 	return nil

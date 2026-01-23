@@ -2,6 +2,7 @@ package config
 
 import (
 	"fmt"
+	"os"
 	"strconv"
 )
 
@@ -15,16 +16,23 @@ type Config struct {
 	Port       string
 }
 
+func getEnv(key, defaultValue string) string {
+	if value := os.Getenv(key); value != "" {
+		return value
+	}
+	return defaultValue
+}
+
 // Загружает конфигурацию из переменных окружения (пока просто константы в коде сделал)
 func Load() (*Config, error) {
 	cfg := &Config{
-		DBHost:     "localhost",
-		DBPort:     "5432",
-		DBUser:     "postgres",
-		DBPassword: "postgres",
-		DBName:     "api_chat",
-		DBSSLMode:  "disable",
-		Port:       "8080",
+		DBHost:     getEnv("DB_HOST", "localhost"),
+		DBPort:     getEnv("DB_PORT", "5432"),
+		DBUser:     getEnv("DB_USER", "postgres"),
+		DBPassword: getEnv("DB_PASSWORD", "postgres"),
+		DBName:     getEnv("DB_NAME", "chat_api"),
+		DBSSLMode:  getEnv("DB_SSLMODE", "disable"),
+		Port:       getEnv("PORT", "8080"),
 	}
 	return cfg, nil
 }

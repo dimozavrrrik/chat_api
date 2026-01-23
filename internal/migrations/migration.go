@@ -7,11 +7,13 @@ import (
 
 	"chat_api/internal/config"
 
+	_ "github.com/jackc/pgx/v5/stdlib"
 	"github.com/pressly/goose/v3"
 )
 
+// RunMigrations выполняет миграции базы данных
 func RunMigrations(cfg *config.Config) error {
-	db, err := sql.Open("postgres", cfg.DSN())
+	db, err := sql.Open("pgx", cfg.DSN())
 	if err != nil {
 		return fmt.Errorf("Не удалось открыть базу данных: %w", err)
 	}

@@ -6,6 +6,7 @@ import (
 	"gorm.io/gorm"
 )
 
+// Cтруктура чата
 type Chat struct {
 	ID        uint           `json:"id" gorm:"primaryKey"`
 	Title     string         `json:"title" gorm:"size:200;not null"`
